@@ -20,6 +20,13 @@ export async function getStock(symbol) {
     }
 
     const data = await res.json();
+
+    // ✅ Handle normalized error from backend
+    if (Array.isArray(data) && data[0]?.status === "error") {
+      console.error(`❌ Stock API error: ${data[0].message}`);
+      return null;
+    }
+
     return Array.isArray(data) ? data[0] : data;
   } catch (error) {
     console.error("❌ getStock error:", error.message);
@@ -45,7 +52,10 @@ export async function getAllStocks(symbols = ["IBM", "AAPL", "MSFT"]) {
       throw new Error(`Failed to fetch stocks (${res.status})`);
     }
 
-    return await res.json();
+    const data = await res.json();
+
+    // ✅ Filter out errors from backend
+    return data.filter((item) => !item.status || item.status !== "error");
   } catch (error) {
     console.error("❌ getAllStocks error:", error.message);
     return [];
